@@ -461,6 +461,20 @@ public class CEEClientGameTest implements FabricClientGameTest {
             var packs = context.computeOnClient(mc -> String.join(",", mc.getResourcePackRepository().getAvailableIds()));
             System.out.println("CEE-TEST resource packs: " + packs);
             if (!packs.contains("alt_seed_meal")) throw new AssertionError("встроенный ресурспак alt_seed_meal не зарегистрирован: " + packs);
+            // Миграция старых миров (NeoForge 1.21.1): провода из electroenergetics_infrastructure.dat должны читаться
+            world.getServer().runOnServer(server -> {
+                java.nio.file.Path dir = java.nio.file.Path.of(System.getProperty("user.dir"));
+                while (dir != null && !java.nio.file.Files.isDirectory(dir.resolve("src/test/resources/legacy"))) dir = dir.getParent();
+                check(dir != null, "нет фикстур src/test/resources/legacy");
+                var tag = com.george_vi.electroenergetics.foundation.LegacySavedData.readFile(dir.resolve("src/test/resources/legacy/electroenergetics_infrastructure.dat"));
+                check(tag != null, "старый файл инфраструктуры не прочитан");
+                var sd = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.fromTag(server.overworld(), tag);
+                System.out.println("CEE-TEST legacy infrastructure nodes: " + sd.getNodes().size());
+                check(sd.getNodes().size() >= 2, "после миграции нет узлов проводов: " + sd.getNodes().size());
+            });
+            // Жидкости мода должны быть в таблице моделей Create Fly, иначе пурпурно-чёрная текстура
+            for (var fe : new com.zurrtum.create.infrastructure.fluids.FluidEntry[]{com.george_vi.electroenergetics.CEEFluids.PLANT_OIL, com.george_vi.electroenergetics.CEEFluids.TRANSFORMER_OIL})
+                check(com.zurrtum.create.client.AllFluidConfigs.MODEL.containsKey(fe.still), "нет модели жидкости " + fe.still);
             world.getServer().runCommand("rotate @a 0 5");
             context.waitTicks(40);
             context.waitTicks(40);

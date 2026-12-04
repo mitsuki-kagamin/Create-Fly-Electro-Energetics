@@ -122,7 +122,16 @@ public class InfrastructureSavedData extends SavedData {
 
     private static final SavedDataType<InfrastructureSavedData> TYPE = new SavedDataType<>(
             CreateElectroEnergetics.rl("infrastructure"),
-            () -> new InfrastructureSavedData(CURRENT_LEVEL.get()),
+            () -> {
+                ServerLevel lvl = CURRENT_LEVEL.get();
+                CompoundTag legacy = com.george_vi.electroenergetics.foundation.LegacySavedData.read(lvl, "electroenergetics_infrastructure");
+                if (legacy != null) {
+                    InfrastructureSavedData migrated = InfrastructureSavedData.load(lvl, legacy);
+                    migrated.setDirty();
+                    return migrated;
+                }
+                return new InfrastructureSavedData(lvl);
+            },
             CODEC,
             null);
 
@@ -232,6 +241,11 @@ public class InfrastructureSavedData extends SavedData {
         compoundTag.put("Catenary", catenaryList);
 
         return compoundTag;
+    }
+
+    /** Для миграции и тестов: собрать данные из тега (старый формат тоже читается). */
+    public static InfrastructureSavedData fromTag(ServerLevel level, CompoundTag tag) {
+        return load(level, tag);
     }
 
     static InfrastructureSavedData load(ServerLevel level, CompoundTag infrastructureTag) {
