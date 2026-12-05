@@ -120,6 +120,21 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
                 c.waitTicks(20);
                 shot("c9_tool_" + tool);
             }
+            // очки: подсказка нагревателя должна приходить через клиентский TooltipBehaviour
+            srv.runCommand("item replace entity @p armor.head with create:goggles");
+            c.waitTicks(10);
+            look(106.5, -59.2, 102.8, new Vec3(106.5, -59.6, 100.5));
+            c.waitTicks(40);
+            var lines = c.computeOnClient(mc -> {
+                var tb = com.zurrtum.create.api.behaviour.BlockEntityBehaviour.get(mc.level, new BlockPos(106, -60, 100),
+                        com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour.TYPE);
+                var out = new java.util.ArrayList<net.minecraft.network.chat.Component>();
+                if (tb instanceof com.zurrtum.create.client.api.goggles.IHaveGoggleInformation g) g.addToGoggleTooltip(out, false);
+                return out.stream().map(net.minecraft.network.chat.Component::getString).toList();
+            });
+            System.out.println("CEE-TEST goggles heater lines: " + lines);
+            if (lines.size() < 5) throw new AssertionError("очки: у нагревателя нет подсказки: " + lines);
+            shot("c10_goggles");
         }
     }
 }

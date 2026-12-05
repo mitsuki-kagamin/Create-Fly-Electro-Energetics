@@ -45,7 +45,21 @@ public class CEEClientBehaviours {
         BlockEntityBehaviour.CLIENT_REGISTRY.add(type, (Function<SmartBlockEntity, BlockEntityBehaviour<?>>) factory);
     }
 
+    /** Очки: подсказки блоков, реализующих IHaveGoggleInformation (иначе очки у них ничего не показывают). */
+    private static void registerGoggleInfo() {
+        for (var type : new BlockEntityType<?>[]{
+                CEEBlockEntityTypes.CONVERTER.get(), CEEBlockEntityTypes.ELECTRIC_MOTOR.get(), CEEBlockEntityTypes.CURRENT_TRANSFORMER.get(),
+                CEEBlockEntityTypes.TRANSFORMER.get(), CEEBlockEntityTypes.TRANSFORMER_CORE.get(), CEEBlockEntityTypes.VOLTAGE_REGULATOR.get(),
+                CEEBlockEntityTypes.ALTERNATOR_BRUSHES.get(), CEEBlockEntityTypes.VOLTMETER.get(), CEEBlockEntityTypes.AMMETER.get(),
+                CEEBlockEntityTypes.ELECTRIC_PUMP.get(), CEEBlockEntityTypes.RESISTIVE_HEATER.get(), CEEBlockEntityTypes.FREQUENCY_METER.get(),
+                CEEBlockEntityTypes.ELECTRICAL_PANEL.get(), CEEBlockEntityTypes.ACCUMULATOR.get()}) {
+            @SuppressWarnings("unchecked") BlockEntityType<SmartBlockEntity> t = (BlockEntityType<SmartBlockEntity>) type;
+            add(t, GoggleInfoBehaviour::new);
+        }
+    }
+
     public static void register() {
+        registerGoggleInfo();
         add(CEEBlockEntityTypes.CREATIVE_BATTERY.get(), be -> new VoltageScrollValueBehaviour(CEELang.translateDirect("creative_battery.voltage"), be, new CreativeBatteryBlockEntity.ValueBox()));
         add(CEEBlockEntityTypes.ELECTRIC_MOTOR.get(), be -> new KineticUnlockableScrollValueBehaviour(CreateLang.translateDirect("kinetics.creative_motor.rotation_speed"), be, new ElectricMotorBlockEntity.ValueBox()));
         add(CEEBlockEntityTypes.CAPACITOR.get(), be -> new CapacitanceScrollValueBehaviour(CEELang.translate("capacitor.capacitance").component(), be, new CapacitorBlockEntity.ValueBox()));
