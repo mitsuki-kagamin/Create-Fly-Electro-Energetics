@@ -49,11 +49,17 @@ public class HeaterScreen extends AbstractSimiScreen {
     static final int C_WARM = 0xFFB3262A;
     static final int C_HEATED = 0xFFF08A24;
     static final int C_SUPER = 0xFFEAF6FF;
+    static final int C_SUPER_PULSE = 0xFF2F6BFF;
+    static final int C_NUMBER_GLOW = 0xFF9FD8FF;
+    /** Период пульсации superheated-зоны в тиках (20 тиков = 1 Гц). */
+    static final float PULSE_PERIOD_TICKS = 20f;
 
     private final BlockPos pos;
     private int setpoint;
     private boolean dirty;
     private int cooldown;
+    /** Счётчик тиков экрана: основа пульсации superheated-зоны. */
+    private int ticks;
 
     private Slider slider;
     private IconButton confirm;
@@ -119,9 +125,19 @@ public class HeaterScreen extends AbstractSimiScreen {
 
         // Крупное число уставки (мгновенно отражает текущее значение)
         String number = setpoint + "°";
+        boolean superheated = setpoint >= ResistiveHeaterBlockEntity.SETPOINT_SUPERHEATED;
+        float pulse = pulse(partialTicks);
         g.pose().pushMatrix();
         g.pose().translate(x + 12, y + 20);
         g.pose().scale(2f, 2f);
+        if (superheated) {
+            // голубое свечение: синяя копия за золотым числом, сдвинутая на 1 единицу во все стороны
+            int glow = ((int) (pulse * 0.7f * 255) << 24) | (C_NUMBER_GLOW & 0x00FFFFFF);
+            g.text(font, number, -1, 0, glow, false);
+            g.text(font, number, 1, 0, glow, false);
+            g.text(font, number, 0, -1, glow, false);
+            g.text(font, number, 0, 1, glow, false);
+        }
         g.text(font, number, 0, 0, C_NUMBER, false);
         g.pose().popMatrix();
         if (mouseX >= x + 8 && mouseX < x + 8 + 56 && mouseY >= y + 18 && mouseY < y + 18 + 22) {
@@ -137,7 +153,8 @@ public class HeaterScreen extends AbstractSimiScreen {
         int t90 = px(ResistiveHeaterBlockEntity.SETPOINT_SUPERHEATED);
         g.fill(sx, sy, sx + t60, sy + STRIP_H, C_WARM);
         g.fill(sx + t60, sy, sx + t90, sy + STRIP_H, C_HEATED);
-        g.fill(sx + t90, sy, sx + TRACK_W, sy + STRIP_H, C_SUPER);
+        int superColor = superheated ? lerpColor(C_SUPER, C_SUPER_PULSE, pulse) : C_SUPER;
+        g.fill(sx + t90, sy, sx + TRACK_W, sy + STRIP_H, superColor);
         g.fill(sx + t60, sy - 1, sx + t60 + 1, sy + STRIP_H + 1, C_TICK);
         g.fill(sx + t90, sy - 1, sx + t90 + 1, sy + STRIP_H + 1, C_TICK);
     }
@@ -152,6 +169,21 @@ public class HeaterScreen extends AbstractSimiScreen {
         UIRenderHelper.drawStretched(g, x + w - 3, y + 4, 3, h - 8, AllGuiTextures.BRASS_FRAME_RIGHT);
         UIRenderHelper.drawCropped(g, x + 4, y, w - 8, 3, AllGuiTextures.BRASS_FRAME_TOP);
         UIRenderHelper.drawCropped(g, x + 4, y + h - 3, w - 8, 3, AllGuiTextures.BRASS_FRAME_BOTTOM);
+    }
+
+    /** Плавная пульсация 0..1 с периодом {@link #PULSE_PERIOD_TICKS} тиков (≈1 Гц), по тикам и частичному тику экрана. */
+    private float pulse(float partialTicks) {
+        double phase = (ticks + partialTicks) * 2 * Math.PI / PULSE_PERIOD_TICKS;
+        return (float) (Math.sin(phase) + 1) / 2f;
+    }
+
+    private static int lerpColor(int from, int to, float t) {
+        float k = Mth.clamp(t, 0f, 1f);
+        int a = (int) Mth.lerp(k, from >>> 24, to >>> 24);
+        int r = (int) Mth.lerp(k, (from >> 16) & 0xFF, (to >> 16) & 0xFF);
+        int gr = (int) Mth.lerp(k, (from >> 8) & 0xFF, (to >> 8) & 0xFF);
+        int b = (int) Mth.lerp(k, from & 0xFF, to & 0xFF);
+        return (a << 24) | (r << 16) | (gr << 8) | b;
     }
 
     private static int px(int value) {
@@ -173,6 +205,7 @@ public class HeaterScreen extends AbstractSimiScreen {
     @Override
     public void tick() {
         super.tick();
+        ticks++;
         if (heater() == null && Minecraft.getInstance().level != null) {
             onClose();
             return;

@@ -38,6 +38,13 @@ public class CEEHeaterScreenGameTest implements FabricClientGameTest {
                 throw new AssertionError("screen opened with setpoint " + opened[0] + ", expected 46");
             c.takeScreenshot("heater_screen_46");
 
+            // superheated: синяя пульсация последней зоны в двух фазах (сдвиг на полпериода = 10 тиков)
+            c.runOnClient(mc -> ((HeaterScreen) mc.gui.screen()).setSetpoint(95));
+            c.waitTicks(5);
+            c.takeScreenshot("heater_screen_95_a");
+            c.waitTicks(10);
+            c.takeScreenshot("heater_screen_95_b");
+
             // программное изменение значения: сервер должен получить 60
             c.runOnClient(mc -> ((HeaterScreen) mc.gui.screen()).setSetpoint(60));
             c.waitTicks(30);
