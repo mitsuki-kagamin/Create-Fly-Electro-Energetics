@@ -1,0 +1,83 @@
+name: Release
+
+# Автоматический релиз при пуше в master: тег и релиз v<mod_version> (например v26.2-1.2.3).
+# Релиз создаётся только если такого тега ещё нет, то есть при повышении mod_version в gradle.properties.
+on:
+  push:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Read version and check tag
+      id: ver
+      run: |
+        VER=$(grep "^mod_version=" gradle.properties | cut -d'=' -f2)
+        TAG="v${VER}"
+        echo "version=$VER" >> "$GITHUB_OUTPUT"
+        echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+        if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+          echo "exists=true" >> "$GITHUB_OUTPUT"
+          echo "Tag ${TAG} already exists, release skipped."
+        else
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Set up JDK 25
+      if: steps.ver.outputs.exists == 'false'
+      uses: actions/setup-java@v4
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+
+    - name: Setup Gradle
+      if: steps.ver.outputs.exists == 'false'
+      uses: gradle/actions/setup-gradle@11d4d83c63a6ce61b32d8a9c4faddbdb04fe9917 # v6
+      with:
+        cache-provider: enhanced
+
+    - name: Build
+      if: steps.ver.outputs.exists == 'false'
+      run: |
+        chmod +x ./gradlew
+        ./gradlew build
+
+    - name: Generate release notes
+      if: steps.ver.outputs.exists == 'false'
+      run: |
+        PREVIOUS_TAG=$(git tag --list 'v26.2-*' --sort=-creatordate | head -n 1)
+        {
+        echo "# Create Fly: Electro Energetics ${{ steps.ver.outputs.version }}"
+        echo
+        echo "Fabric / Minecraft 26.2, Create Fly."
+        echo
+        echo "## Changes"
+        echo
+        if [ -z "$PREVIOUS_TAG" ]; then
+          git --no-pager log -n 40 --no-merges --pretty=format:"- %s (%h)"
+        else
+          git --no-pager log "$PREVIOUS_TAG"..HEAD --no-merges --pretty=format:"- %s (%h)"
+        fi
+        } > RELEASE_NOTES.md
+
+    - name: Create release
+      if: steps.ver.outputs.exists == 'false'
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ steps.ver.outputs.tag }}
+        name: ${{ steps.ver.outputs.version }}
+        body_path: RELEASE_NOTES.md
+        draft: false
+        prerelease: false
+        files: build/libs/*.jar
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
