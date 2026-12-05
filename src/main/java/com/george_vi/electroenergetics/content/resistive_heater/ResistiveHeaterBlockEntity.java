@@ -64,10 +64,9 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         return mode != null && mode.getValue() >= SETPOINT_SUPERHEATED;
     }
 
-    /** Подпись значения шкалы: градусы и что это даёт рецептам. */
+    /** Подпись значения шкалы и ярлыка на блоке: коротко, только градусы (зоны heated/superheated указаны в заголовке). */
     public static String modeName(int value) {
-        String key = value <= 0 ? "off" : value < SETPOINT_HEATED ? "cold" : value < SETPOINT_SUPERHEATED ? "heated" : "superheated";
-        return net.minecraft.network.chat.Component.translatable("electroenergetics.resistive_heater.setting." + key, value).getString();
+        return value + "°";
     }
 
     public int setpoint() {
@@ -110,6 +109,8 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         super.write(tag, clientPacket);
         tag.putFloat("Heat", heat);
         tag.putBoolean("Powered", powered);
+        if (!clientPacket)
+            tag.putBoolean("SetpointV2", true);
         tag.putFloat("SyncVoltage", syncedVoltage);
         tag.putFloat("SyncPower", syncedPower);
         if (!clientPacket)
@@ -125,6 +126,9 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         syncedPower = tag.getFloatOr("SyncPower", 0f);
         if (!clientPacket)
             voltage = tag.getFloatOr("Voltage", 0f);
+        // миграция: раньше здесь хранился режим 0 = Heated, 1 = Superheated; теперь уставка 0..100
+        if (!clientPacket && !tag.getBooleanOr("SetpointV2", false) && mode != null)
+            mode.setValue(mode.getValue() >= 1 ? SETPOINT_SUPERHEATED : SETPOINT_HEATED);
         else
             smoothHeat.chase(heat, 0.02, LerpedFloat.Chaser.LINEAR);
         if (clientPacket)
