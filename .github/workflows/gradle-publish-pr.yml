@@ -2,7 +2,7 @@ name: PR AutoBuild
 
 on:
   pull_request:
-    branches: [ "26.2", "claude/fervent-franklin-qdy8j3" ]
+    branches: [ "master", "26.2", "claude/fervent-franklin-qdy8j3" ]
 
 jobs:
   build:

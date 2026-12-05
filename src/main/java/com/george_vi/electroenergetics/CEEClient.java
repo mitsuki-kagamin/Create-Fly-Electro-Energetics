@@ -3,6 +3,18 @@ package com.george_vi.electroenergetics;
 import net.fabricmc.api.ClientModInitializer;
 
 public class CEEClient implements ClientModInitializer {
+    /** Create Fly рисует жидкости по своей таблице моделей: без записи тут жидкость выглядит пурпурно-чёрной. */
+    private static void registerFluidModels() {
+        for (var entry : new com.zurrtum.create.infrastructure.fluids.FluidEntry[]{CEEFluids.PLANT_OIL, CEEFluids.TRANSFORMER_OIL}) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(entry.still);
+            String name = id.getPath();
+            com.zurrtum.create.client.AllFluidConfigs.MODEL.put(entry.still, new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+                    new net.minecraft.client.resources.model.sprite.Material(CreateElectroEnergetics.rl("block/fluid/" + name + "_still")),
+                    new net.minecraft.client.resources.model.sprite.Material(CreateElectroEnergetics.rl("block/fluid/" + name + "_flow")),
+                    null, null));
+        }
+    }
+
     @Override
     public void onInitializeClient() {
         // Необязательные встроенные ресурспаки (включаются в меню ресурспаков): альтернативные текстуры.
@@ -12,6 +24,7 @@ public class CEEClient implements ClientModInitializer {
                         net.minecraft.network.chat.Component.literal("EE: альтернативный жмых семян"),
                         net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.NORMAL));
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(new com.george_vi.electroenergetics.ponder.CEEPonderPlugin());
+        registerFluidModels();
         registerBlockEntityRenderers();
         registerFlywheelVisuals();
         net.minecraft.client.renderer.entity.EntityRenderers.register(CEEEntityTypes.DETACHED_NODE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

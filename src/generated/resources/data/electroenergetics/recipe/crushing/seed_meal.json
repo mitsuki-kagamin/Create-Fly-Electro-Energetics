@@ -4,7 +4,12 @@
   "processing_time": 150,
   "results": [
     {
-      "id": "electroenergetics:seed_meal"
+      "id": "electroenergetics:seed_meal",
+      "count": 2
+    },
+    {
+      "id": "electroenergetics:seed_meal",
+      "chance": 0.5
     },
     {
       "id": "electroenergetics:seed_meal",

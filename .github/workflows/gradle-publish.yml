@@ -2,7 +2,7 @@ name: CEE AutoBuild
 
 on:
   push:
-    branches: [ "26.2", "claude/fervent-franklin-qdy8j3" ]
+    branches: [ "master", "26.2", "claude/fervent-franklin-qdy8j3" ]
   workflow_dispatch:
 
 jobs:

@@ -49,7 +49,16 @@ public class DevicesSavedData extends SavedData {
 
     private static final SavedDataType<DevicesSavedData> TYPE = new SavedDataType<>(
             CreateElectroEnergetics.rl("simulated_devices"),
-            () -> new DevicesSavedData(CURRENT_LEVEL.get()),
+            () -> {
+                ServerLevel lvl = CURRENT_LEVEL.get();
+                CompoundTag legacy = com.george_vi.electroenergetics.foundation.LegacySavedData.read(lvl, "simulated_devices");
+                if (legacy != null) {
+                    DevicesSavedData migrated = DevicesSavedData.load(lvl, legacy);
+                    migrated.setDirty();
+                    return migrated;
+                }
+                return new DevicesSavedData(lvl);
+            },
             CODEC,
             null);
 
