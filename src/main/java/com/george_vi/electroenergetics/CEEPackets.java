@@ -11,6 +11,7 @@ import com.george_vi.electroenergetics.content.railway_electrification.gauges.Sy
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.ChangeTrainSoundTypePacket;
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.UpdateElectricTrainSoundPacket;
 import com.george_vi.electroenergetics.content.transmission_distribution.transformer.ConfigureTransformerAttachmentPacket;
+import com.george_vi.electroenergetics.content.resistive_heater.SetHeaterSetpointPacket;
 import com.george_vi.electroenergetics.content.wire.*;
 import com.george_vi.electroenergetics.content.wire.interaction.InteractDetachedNodePacket;
 import com.george_vi.electroenergetics.content.wire.interaction.InteractWirePacket;
@@ -51,6 +52,7 @@ public enum CEEPackets implements BasePacketPayload.PacketTypeProvider {
     ANALOG_LEVER_PANEL_CHANGE_STATE(AnalogPanelAttachmentChangeStatePacket.class, AnalogPanelAttachmentChangeStatePacket.STREAM_CODEC),
     SET_MENU_PANEL_ATTACHMENT_OPTIONS(SetMenuPanelAttachmentOptionsPacket.class, SetMenuPanelAttachmentOptionsPacket.STREAM_CODEC),
     SET_PANEL_ATTACHMENT_OPTIONS(SetPanelAttachmentOptionsPacket.class, SetPanelAttachmentOptionsPacket.STREAM_CODEC),
+    SET_HEATER_SETPOINT(SetHeaterSetpointPacket.class, SetHeaterSetpointPacket.STREAM_CODEC),
     ;
 
     private final Class<? extends BasePacketPayload> clazz;
