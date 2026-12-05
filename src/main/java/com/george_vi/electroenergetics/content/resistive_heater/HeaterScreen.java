@@ -2,13 +2,15 @@ package com.george_vi.electroenergetics.content.resistive_heater;
 
 import com.george_vi.electroenergetics.foundation.net.CEENetwork;
 import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
+import com.zurrtum.create.client.catnip.gui.UIRenderHelper;
+import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
+import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
@@ -18,259 +20,63 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.Locale;
-
 /**
- * Окно уставки электрического нагревателя: ползунок 0..100 с цветовыми зонами, живая панель нагрева и электрики.
- * Изменения уходят на сервер пакетом {@link SetHeaterSetpointPacket} (с троттлингом и при закрытии).
+ * Окно уставки нагревателя в стиле Create: большое число, горизонтальный ползунок 0..100 с зонами
+ * (красная &lt;60, оранжевая 60–89, белая ≥90), круглая кнопка-галочка. Значение применяется сразу
+ * (с троттлингом пакетами {@link SetHeaterSetpointPacket}) и сохраняется при закрытии.
  */
-public class HeaterScreen extends Screen {
-    static final int WIDTH = 360;
-    static final int HEIGHT = 228;
+public class HeaterScreen extends AbstractSimiScreen {
+    static final int WIDTH = 196;
+    static final int HEIGHT = 54;
+    static final int PANEL_BG = 0xEE121216;
 
     // Геометрия относительно левого верхнего угла окна
-    static final int TRACK_X = 18;
-    static final int TRACK_Y = 64;
-    static final int TRACK_W = 324;
+    static final int TRACK_X = 68;
+    static final int TRACK_Y = 24;
+    static final int TRACK_W = 96;
     static final int TRACK_H = 12;
-    static final int PANEL_Y = 96;
-    static final int BUTTONS_Y = 158;
-    static final int DONE_Y = 200;
+    static final int STRIP_Y = 42;
+    static final int STRIP_H = 4;
+    static final int CONFIRM_X = 170;
+    static final int CONFIRM_Y = 20;
+    static final int CONFIRM_SIZE = 22;
 
-    static final int[] PRESETS = {0, 60, 90};
-
-    static final int C_PANEL_EDGE = 0xFF4A4A58;
-    static final int C_PANEL = 0xF0141419;
-    static final int C_PANEL_HI = 0xFF2C2C38;
-    static final int C_SUBPANEL = 0xFF0B0B0F;
-    static final int C_SUBPANEL_EDGE = 0xFF30303C;
+    static final int C_TITLE = 0xFFDDDDDD;
+    static final int C_NUMBER = 0xFFFBDC7D;
+    static final int C_TICK = 0xFFFFFFFF;
     static final int C_BLACK = 0xFF000000;
-    static final int C_TEXT = 0xFFFFFFFF;
-    static final int C_LABEL = 0xFFA6A6B4;
-    static final int C_HINT = 0xFF7A7A8A;
-    static final int C_BAR_BG = 0xFF2A2A34;
-    static final int C_SUPPLY = 0xFF66F0FF;
-
-    static final int C_WARM_TOP = 0xFF9C2A2A, C_WARM_BOT = 0xFF5A1313;
-    static final int C_HEAT_TOP = 0xFFFFB24A, C_HEAT_BOT = 0xFFD96A1C;
-    static final int C_SUPER_TOP = 0xFFFFFFFF, C_SUPER_BOT = 0xFFB4DAF2;
-    static final int C_WARM_TITLE = 0xFFFF7070, C_HEAT_TITLE = 0xFFFFB24A, C_SUPER_TITLE = 0xFFE6F7FF;
-
-    static final int C_STATE_OFF = 0xFF8A8A96;
-    static final int C_STATE_WARMING = 0xFFFF5F5F;
-    static final int C_STATE_HEATED = 0xFFFFAA33;
-    static final int C_STATE_SUPERHEATED = 0xFF66F0FF;
+    static final int C_TRACK_BG = 0xFF1B1B1F;
+    static final int C_WARM = 0xFFB3262A;
+    static final int C_HEATED = 0xFFF08A24;
+    static final int C_SUPER = 0xFFEAF6FF;
 
     private final BlockPos pos;
     private int setpoint;
     private boolean dirty;
     private int cooldown;
 
-    private int left;
-    private int top;
     private Slider slider;
-    private final Button[] presetButtons = new Button[PRESETS.length];
+    private IconButton confirm;
 
     public HeaterScreen(BlockPos pos) {
-        super(Minecraft.getInstance(), Minecraft.getInstance().font, Component.translatable("electroenergetics.gui.heater.title"));
+        super(Component.translatable("electroenergetics.gui.heater.title"));
         this.pos = pos;
         ResistiveHeaterBlockEntity be = heater();
         this.setpoint = be == null ? ResistiveHeaterBlockEntity.SETPOINT_DEFAULT : be.setpoint();
     }
 
-    /** Значение ползунка на экране (то, что будет отправлено на сервер). */
+    /** Текущая уставка на экране (то, что будет отправлено на сервер). */
     public int setpoint() {
         return setpoint;
     }
 
-    /** Кнопка пресета с указанным значением (для тестов и отладки). */
-    public Button presetButton(int value) {
-        for (int i = 0; i < PRESETS.length; i++)
-            if (PRESETS[i] == value) return presetButtons[i];
-        return null;
+    /** Кнопка-галочка: клик закрывает окно и сохраняет значение. */
+    public IconButton confirmButton() {
+        return confirm;
     }
 
-    /** Пересчёт значения из координаты X на ползунке. */
-    void setFromTrackX(double mouseX) {
-        int trackX = left + TRACK_X;
-        setSetpoint((int) Math.round((mouseX - trackX) * 100.0 / TRACK_W));
-    }
-
-    @Override
-    protected void init() {
-        left = (width - WIDTH) / 2;
-        top = (height - HEIGHT) / 2;
-
-        slider = addRenderableWidget(new Slider(left + TRACK_X, top + TRACK_Y - 4, TRACK_W, TRACK_H + 8));
-
-        int[] xs = {left + 12, left + 126, left + 240};
-        String[] keys = {"off", "heated", "superheated"};
-        for (int i = 0; i < PRESETS.length; i++) {
-            int value = PRESETS[i];
-            presetButtons[i] = addRenderableWidget(Button.builder(
-                    Component.translatable("electroenergetics.gui.heater.preset." + keys[i]),
-                    b -> setSetpoint(value)
-            ).bounds(xs[i], top + BUTTONS_Y, 108, 20).build());
-        }
-
-        addRenderableWidget(Button.builder(Component.translatable("electroenergetics.gui.heater.done"), b -> onClose())
-                .bounds(left + WIDTH - 12 - 100, top + DONE_Y, 100, 20).build());
-    }
-
-    @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        extractTransparentBackground(g);
-        drawWindow(g, partialTick);
-    }
-
-    private void drawWindow(GuiGraphicsExtractor g, float partialTick) {
-        ResistiveHeaterBlockEntity be = heater();
-        int x = left;
-        int y = top;
-        Font font = this.font;
-
-        panel(g, x, y, WIDTH, HEIGHT);
-
-        // Заголовок
-        g.text(font, title, x + (WIDTH - font.width(title)) / 2, y + 8, C_TEXT);
-
-        // Крупная подпись уставки и пояснение к зоне
-        int zone = zone(setpoint);
-        String readout = Component.translatable("electroenergetics.gui.heater.degrees", setpoint).getString();
-        g.pose().pushMatrix();
-        g.pose().translate(x + TRACK_X, y + 20);
-        g.pose().scale(2f, 2f);
-        g.text(font, readout, 0, 0, C_TEXT);
-        g.pose().popMatrix();
-        g.text(font, Component.translatable("electroenergetics.gui.heater.zone." + ZONE_KEYS[zone]), x + 104, y + 22, zoneTitleColor(zone));
-        g.text(font, Component.translatable("electroenergetics.gui.heater.zone." + ZONE_KEYS[zone] + "_hint"), x + 104, y + 34, C_LABEL);
-
-        // Подписи шкалы: концы и отметки порогов рецептов
-        int trackX = x + TRACK_X;
-        int labelY = y + TRACK_Y + TRACK_H + 8;
-        g.text(font, "0", trackX, labelY, C_LABEL);
-        String end = "100";
-        g.text(font, end, trackX + TRACK_W - font.width(end), labelY, C_LABEL);
-        for (int t : new int[]{ResistiveHeaterBlockEntity.SETPOINT_HEATED, ResistiveHeaterBlockEntity.SETPOINT_SUPERHEATED}) {
-            String s = Integer.toString(t);
-            int tx = trackX + px(t);
-            g.text(font, s, tx - font.width(s) / 2, labelY, C_TEXT);
-        }
-
-        // Живая панель
-        int px0 = x + 8;
-        int py0 = y + PANEL_Y;
-        int pw = WIDTH - 16;
-        int ph = 54;
-        g.fill(px0, py0, px0 + pw, py0 + ph, C_SUBPANEL_EDGE);
-        g.fill(px0 + 1, py0 + 1, px0 + pw - 1, py0 + ph - 1, C_SUBPANEL);
-
-        float heat = be == null ? 0f : Mth.clamp(be.heat, 0f, 1f);
-        float smoothHeat = be == null ? 0f : Mth.clamp(be.smoothHeat.getValue(partialTick), 0f, 1f);
-        String stateKey = be == null ? "off" : ResistiveHeaterBlockEntity.modeKey(be.calculateHeatLevel(be.heat));
-        int stateColor = stateColor(stateKey);
-
-        // Нагрев: полоса, значение и отметка уставки
-        int rowHeatY = py0 + 7;
-        g.text(font, Component.translatable("electroenergetics.gui.heater.heat"), px0 + 8, rowHeatY, C_LABEL);
-        int barX = x + 64;
-        int barW = 200;
-        int barY = rowHeatY - 1;
-        int barH = 9;
-        g.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, C_BLACK);
-        g.fill(barX, barY, barX + barW, barY + barH, C_BAR_BG);
-        int fill = Math.round(smoothHeat * barW);
-        if (fill > 0) {
-            g.fill(barX, barY, barX + fill, barY + barH, stateColor);
-            g.fill(barX, barY, barX + fill, barY + 1, 0x66FFFFFF);
-        }
-        int markX = barX + Math.round(setpoint * barW / 100f);
-        g.fill(markX, barY - 3, markX + 1, barY + barH + 3, C_TEXT);
-        String heatValue = Math.round(heat * 100) + "°";
-        g.text(font, heatValue, x + WIDTH - 16 - font.width(heatValue), rowHeatY, stateColor);
-
-        // Состояние
-        int rowStateY = py0 + 23;
-        g.text(font, Component.translatable("electroenergetics.gui.heater.state"), px0 + 8, rowStateY, C_LABEL);
-        Component stateName = Component.translatable("electroenergetics.gui.heater.state." + stateKey);
-        g.text(font, stateName, x + WIDTH - 16 - font.width(stateName), rowStateY, stateColor);
-
-        // Электрика
-        float voltage = be == null ? 0f : be.syncedVoltage;
-        float power = be == null ? 0f : be.syncedPower;
-        float amps = voltage > 0.5f ? power / voltage : 0f;
-        int rowSupplyY = py0 + 39;
-        g.text(font, Component.translatable("electroenergetics.gui.heater.supply"), px0 + 8, rowSupplyY, C_LABEL);
-        g.text(font, Component.translatable("electroenergetics.gui.heater.voltage", String.format(Locale.ROOT, "%.1f", voltage)), x + 64, rowSupplyY, C_SUPPLY);
-        g.text(font, Component.translatable("electroenergetics.gui.heater.current", String.format(Locale.ROOT, "%.2f", amps)), x + 150, rowSupplyY, C_SUPPLY);
-        g.text(font, Component.translatable("electroenergetics.gui.heater.power", String.format(Locale.ROOT, "%.0f", power)), x + 236, rowSupplyY, C_SUPPLY);
-
-        // Подсказка управления
-        g.text(font, Component.translatable("electroenergetics.gui.heater.hint"), x + 16, y + DONE_Y + 6, C_HINT);
-    }
-
-    /** Ползунок рисуется сам (зоны, отметки, ручка); подписи — в {@link #drawWindow}. */
-    private void drawTrack(GuiGraphicsExtractor g, int x0, int y0) {
-        g.fill(x0 - 1, y0 - 1, x0 + TRACK_W + 1, y0 + TRACK_H + 1, C_BLACK);
-        int t60 = px(ResistiveHeaterBlockEntity.SETPOINT_HEATED);
-        int t90 = px(ResistiveHeaterBlockEntity.SETPOINT_SUPERHEATED);
-        g.fillGradient(x0, y0, x0 + t60, y0 + TRACK_H, C_WARM_TOP, C_WARM_BOT);
-        g.fillGradient(x0 + t60, y0, x0 + t90, y0 + TRACK_H, C_HEAT_TOP, C_HEAT_BOT);
-        g.fillGradient(x0 + t90, y0, x0 + TRACK_W, y0 + TRACK_H, C_SUPER_TOP, C_SUPER_BOT);
-        // границы зон и отметки порогов
-        g.fill(x0 + t60, y0, x0 + t60 + 1, y0 + TRACK_H, C_BLACK);
-        g.fill(x0 + t90, y0, x0 + t90 + 1, y0 + TRACK_H, C_BLACK);
-        g.fill(x0 + t60, y0 - 4, x0 + t60 + 1, y0 + TRACK_H + 4, C_TEXT);
-        g.fill(x0 + t90, y0 - 4, x0 + t90 + 1, y0 + TRACK_H + 4, C_TEXT);
-        // ручка
-        int kx = x0 + px(setpoint);
-        g.fill(kx - 4, y0 - 4, kx + 4, y0 + TRACK_H + 4, C_BLACK);
-        g.fill(kx - 3, y0 - 3, kx + 3, y0 + TRACK_H + 3, 0xFFF2F2F2);
-        g.fill(kx - 3, y0 + TRACK_H / 2, kx + 3, y0 + TRACK_H + 3, 0xFFB8B8C4);
-    }
-
-    private static int px(int value) {
-        return (int) Math.round(value * TRACK_W / 100.0);
-    }
-
-    static final String[] ZONE_KEYS = {"warmup", "heated", "superheated"};
-
-    static int zone(int value) {
-        return value < ResistiveHeaterBlockEntity.SETPOINT_HEATED ? 0
-                : value < ResistiveHeaterBlockEntity.SETPOINT_SUPERHEATED ? 1 : 2;
-    }
-
-    private static int zoneTitleColor(int zone) {
-        return switch (zone) {
-            case 0 -> C_WARM_TITLE;
-            case 1 -> C_HEAT_TITLE;
-            default -> C_SUPER_TITLE;
-        };
-    }
-
-    private static int stateColor(String key) {
-        return switch (key) {
-            case "warming" -> C_STATE_WARMING;
-            case "heated" -> C_STATE_HEATED;
-            case "superheated" -> C_STATE_SUPERHEATED;
-            default -> C_STATE_OFF;
-        };
-    }
-
-    private static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, C_BLACK);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, C_PANEL_EDGE);
-        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, C_PANEL);
-        g.fill(x + 2, y + 2, x + w - 2, y + 4, C_PANEL_HI);
-    }
-
-    private ResistiveHeaterBlockEntity heater() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return null;
-        return mc.level.getBlockEntity(pos) instanceof ResistiveHeaterBlockEntity be ? be : null;
-    }
-
-    private void setSetpoint(int value) {
+    /** Программное или пользовательское изменение значения; отправка на сервер троттлится. */
+    public void setSetpoint(int value) {
         int next = Mth.clamp(value, 0, 100);
         if (next == setpoint) return;
         setpoint = next;
@@ -281,10 +87,87 @@ public class HeaterScreen extends Screen {
                     AllSoundEvents.SCROLL_VALUE.getMainEvent(), SoundSource.PLAYERS, 0.25f, 1f, false);
     }
 
+    @Override
+    protected void init() {
+        setWindowSize(WIDTH, HEIGHT);
+        setWindowOffset(0, 0);
+        super.init();
+
+        // большая зона клика: вся полоса вместе с зонами под ползунком
+        int hitTop = TRACK_Y - 4;
+        int hitBottom = STRIP_Y + STRIP_H + 4;
+        slider = addRenderableWidget(new Slider(guiLeft + TRACK_X, guiTop + hitTop, TRACK_W, hitBottom - hitTop));
+        confirm = addRenderableWidget(new IconButton(guiLeft + CONFIRM_X, guiTop + CONFIRM_Y, CONFIRM_SIZE, CONFIRM_SIZE, AllIcons.I_CONFIRM));
+        confirm.withCallback(this::onClose);
+        confirm.setToolTip(Component.translatable("electroenergetics.gui.heater.done"));
+    }
+
+    @Override
+    protected void renderWindowBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTicks) {
+        g.fill(0, 0, width, height, BACKGROUND_COLOR.getRGB());
+    }
+
+    @Override
+    protected void renderWindow(@NotNull GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTicks) {
+        int x = guiLeft;
+        int y = guiTop;
+        g.fill(x, y, x + WIDTH, y + HEIGHT, PANEL_BG);
+        brassFrame(g, x - 3, y - 3, WIDTH + 6, HEIGHT + 6);
+
+        // Заголовок
+        g.centeredText(font, title, x + WIDTH / 2, y + 7, C_TITLE);
+
+        // Крупное число уставки (мгновенно отражает текущее значение)
+        String number = setpoint + "°";
+        g.pose().pushMatrix();
+        g.pose().translate(x + 12, y + 20);
+        g.pose().scale(2f, 2f);
+        g.text(font, number, 0, 0, C_NUMBER, false);
+        g.pose().popMatrix();
+        if (mouseX >= x + 8 && mouseX < x + 8 + 56 && mouseY >= y + 18 && mouseY < y + 18 + 22) {
+            g.setComponentTooltipForNextFrame(font, java.util.List.of(
+                    Component.translatable("electroenergetics.gui.heater.thresholds",
+                            ResistiveHeaterBlockEntity.SETPOINT_HEATED, ResistiveHeaterBlockEntity.SETPOINT_SUPERHEATED)), mouseX, mouseY);
+        }
+
+        // Полоса зон под ползунком
+        int sx = x + TRACK_X;
+        int sy = y + STRIP_Y;
+        int t60 = px(ResistiveHeaterBlockEntity.SETPOINT_HEATED);
+        int t90 = px(ResistiveHeaterBlockEntity.SETPOINT_SUPERHEATED);
+        g.fill(sx, sy, sx + t60, sy + STRIP_H, C_WARM);
+        g.fill(sx + t60, sy, sx + t90, sy + STRIP_H, C_HEATED);
+        g.fill(sx + t90, sy, sx + TRACK_W, sy + STRIP_H, C_SUPER);
+        g.fill(sx + t60, sy - 1, sx + t60 + 1, sy + STRIP_H + 1, C_TICK);
+        g.fill(sx + t90, sy - 1, sx + t90 + 1, sy + STRIP_H + 1, C_TICK);
+    }
+
+    /** Рамка из латуни Create (как у ValueSettingsScreen). */
+    static void brassFrame(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        AllGuiTextures.BRASS_FRAME_TL.render(g, x, y);
+        AllGuiTextures.BRASS_FRAME_TR.render(g, x + w - 4, y);
+        AllGuiTextures.BRASS_FRAME_BL.render(g, x, y + h - 4);
+        AllGuiTextures.BRASS_FRAME_BR.render(g, x + w - 4, y + h - 4);
+        UIRenderHelper.drawStretched(g, x, y + 4, 3, h - 8, AllGuiTextures.BRASS_FRAME_LEFT);
+        UIRenderHelper.drawStretched(g, x + w - 3, y + 4, 3, h - 8, AllGuiTextures.BRASS_FRAME_RIGHT);
+        UIRenderHelper.drawCropped(g, x + 4, y, w - 8, 3, AllGuiTextures.BRASS_FRAME_TOP);
+        UIRenderHelper.drawCropped(g, x + 4, y + h - 3, w - 8, 3, AllGuiTextures.BRASS_FRAME_BOTTOM);
+    }
+
+    private static int px(int value) {
+        return (int) Math.round(value * TRACK_W / 100.0);
+    }
+
+    private ResistiveHeaterBlockEntity heater() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return null;
+        return mc.level.getBlockEntity(pos) instanceof ResistiveHeaterBlockEntity be ? be : null;
+    }
+
     private void flush() {
         CEENetwork.sendToServer(new SetHeaterSetpointPacket(pos, setpoint));
         dirty = false;
-        cooldown = 5;
+        cooldown = 3;
     }
 
     @Override
@@ -308,28 +191,22 @@ public class HeaterScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int step = event.hasShiftDown() ? 10 : 1;
         switch (event.key()) {
-            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP -> {
-                setSetpoint(setpoint + step);
-                return true;
-            }
-            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_DOWN -> {
-                setSetpoint(setpoint - step);
-                return true;
-            }
+            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP -> setSetpoint(setpoint + step);
+            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_DOWN -> setSetpoint(setpoint - step);
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_E -> onClose();
             default -> {
                 return super.keyPressed(event);
             }
         }
+        return true;
     }
 
+    /** Колесо работает в любом месте окна сразу после открытия, без клика и фокуса. */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (slider != null && slider.isMouseOver(mouseX, mouseY)) {
-            int step = Minecraft.getInstance().hasShiftDown() ? 10 : 1;
-            setSetpoint(setpoint + (scrollY > 0 ? step : -step));
-            return true;
-        }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        int step = Minecraft.getInstance().hasShiftDown() ? 10 : 1;
+        setSetpoint(setpoint + (scrollY > 0 ? step : -step));
+        return true;
     }
 
     @Override
@@ -337,29 +214,41 @@ public class HeaterScreen extends Screen {
         return false;
     }
 
-    /** Ползунок 0..100: перетаскивание мышью, колесо и стрелки обрабатывает экран. */
-    private final class Slider extends AbstractWidget {
+    /** Ползунок: клик в любую точку полосы ставит значение, перетаскивание плавное. */
+    private final class Slider extends AbstractSimiWidget {
         Slider(int x, int y, int w, int h) {
             super(x, y, w, h, Component.translatable("electroenergetics.gui.heater.slider"));
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-            drawTrack(g, getX(), getY() + 4);
+        protected void doRender(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTicks) {
+            int tx = getX();
+            int ty = getY() + 4;
+            // утопленная дорожка и ручка Create
+            UIRenderHelper.drawStretched(g, tx - 1, ty - 1, TRACK_W + 2, TRACK_H + 2, AllGuiTextures.VALUE_SETTINGS_BAR_BG);
+            g.fill(tx, ty, tx + TRACK_W, ty + TRACK_H, C_TRACK_BG);
+            int kx = tx + px(setpoint);
+            AllGuiTextures.VALUE_SETTINGS_CURSOR_LEFT.render(g, kx - 4, ty - 1);
+            UIRenderHelper.drawCropped(g, kx - 1, ty - 1, 2, TRACK_H + 2, AllGuiTextures.VALUE_SETTINGS_CURSOR);
+            AllGuiTextures.VALUE_SETTINGS_CURSOR_RIGHT.render(g, kx + 1, ty - 1);
         }
 
         @Override
         public void onClick(MouseButtonEvent event, boolean doubleClick) {
-            setFromTrackX(event.x());
+            setFromMouse(event.x());
         }
 
         @Override
         protected void onDrag(MouseButtonEvent event, double dragX, double dragY) {
-            setFromTrackX(event.x());
+            setFromMouse(event.x());
+        }
+
+        private void setFromMouse(double mouseX) {
+            setSetpoint((int) Math.round((mouseX - getX()) * 100.0 / TRACK_W));
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
+        public void updateWidgetNarration(NarrationElementOutput output) {
             defaultButtonNarrationText(output);
         }
     }

@@ -4,10 +4,13 @@ import com.george_vi.electroenergetics.content.resistive_heater.HeaterScreen;
 import com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.minecraft.client.gui.components.Button;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
 import net.minecraft.core.BlockPos;
 
-/** Окно уставки нагревателя (включается CEE_SCREEN=1): скриншот и клик по пресету «Heated». */
+/**
+ * Окно уставки нагревателя (включается CEE_SCREEN=1): открытие с текущей уставкой, скриншот,
+ * программное изменение значения (отправка на сервер) и закрытие кликом по кнопке-галочке.
+ */
 public class CEEHeaterScreenGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext c) {
@@ -29,25 +32,34 @@ public class CEEHeaterScreenGameTest implements FabricClientGameTest {
 
             c.setScreen(() -> new HeaterScreen(heater));
             c.waitTicks(10);
+            int[] opened = {-1};
+            c.runOnClient(mc -> opened[0] = ((HeaterScreen) mc.gui.screen()).setpoint());
+            if (opened[0] != 46)
+                throw new AssertionError("screen opened with setpoint " + opened[0] + ", expected 46");
             c.takeScreenshot("heater_screen_46");
 
-            // клик мышью по пресету «Heated (60)» настоящим событием ввода
+            // программное изменение значения: сервер должен получить 60
+            c.runOnClient(mc -> ((HeaterScreen) mc.gui.screen()).setSetpoint(60));
+            c.waitTicks(30);
+            int[] server = {-1};
+            srv.runOnServer(s -> server[0] = ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(heater)).mode.getValue());
+            if (server[0] != 60)
+                throw new AssertionError("heater setpoint after programmatic change: expected 60, got " + server[0]);
+
+            // клик мышью по кнопке-галочке закрывает окно
             int[] click = c.computeOnClient(mc -> {
-                Button b = ((HeaterScreen) mc.gui.screen()).presetButton(60);
+                IconButton b = ((HeaterScreen) mc.gui.screen()).confirmButton();
                 double gs = mc.getWindow().getGuiScale();
                 return new int[]{(int) ((b.getX() + b.getWidth() / 2.0) * gs), (int) ((b.getY() + b.getHeight() / 2.0) * gs)};
             });
             c.getInput().setCursorPos(click[0], click[1]);
             c.waitTicks(3);
             c.getInput().holdMouseFor(0, 3);
-            c.waitTicks(30);
-
-            int[] server = {-1};
-            srv.runOnServer(s -> server[0] = ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(heater)).mode.getValue());
-            if (server[0] != 60)
-                throw new AssertionError("heater setpoint after clicking Heated preset: expected 60, got " + server[0]);
-            c.runOnClient(mc -> mc.gui.setScreen(null));
-            c.waitTicks(5);
+            c.waitTicks(10);
+            boolean[] closed = {false};
+            c.runOnClient(mc -> closed[0] = !(mc.gui.screen() instanceof HeaterScreen));
+            if (!closed[0])
+                throw new AssertionError("confirm button did not close the heater screen");
         }
     }
 }
