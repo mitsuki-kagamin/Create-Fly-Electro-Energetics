@@ -475,7 +475,7 @@
   "electroenergetics.ponder.wire_tools.text_3": "Убрать: нажмите ПКМ пустой катушкой по обоим концам готового провода.",
   "electroenergetics.ponder.wire_tools.text_4": "У каждой катушки свои предельные напряжение и длина. Провод с перегрузкой нагревается, поэтому подбирайте катушку под цепь.",
   "electroenergetics.ponder.wire_tools.text_5": "Изолированные провода можно красить: держите краситель во второй руке, пока соединяете.",
-  "electroenergetics.resistive_heater.heat": "Нагрев:",
+  "electroenergetics.resistive_heater.heat": "Нагрев",
   "electroenergetics.resistive_heater.hint.heated": "Греет до уставки и держит её. От 60° рецепты получают «heated».",
   "electroenergetics.resistive_heater.hint.superheated": "Уставка от 90°: при 90% нагрева даёт «superheated».",
   "electroenergetics.resistive_heater.mode": "Режим:",
@@ -573,9 +573,11 @@
   "electroenergetics.resistive_heater.setting.off": "Выкл",
   "electroenergetics.resistive_heater.setting.cold": "%s° · разогрев",
   "electroenergetics.resistive_heater.target": "Уставка: %s°",
-  "electroenergetics.resistive_heater.thresholds": "Рецепты: heated от %s°, superheated от %s°",
+  "electroenergetics.resistive_heater.thresholds": "heated ≥ %s° · superheated ≥ %s°",
   "electroenergetics.resistive_heater.electric": "Питание:",
   "electroenergetics.resistive_heater.voltage": "Напряжение: %s В",
   "electroenergetics.resistive_heater.current": "Ток: %s А",
-  "electroenergetics.resistive_heater.power": "Мощность: %s Вт"
+  "electroenergetics.resistive_heater.power": "Мощность: %s Вт",
+  "electroenergetics.resistive_heater.title": "Электронагреватель",
+  "electroenergetics.resistive_heater.electric_line": "⚡ %s В · %s А · %s Вт"
 }

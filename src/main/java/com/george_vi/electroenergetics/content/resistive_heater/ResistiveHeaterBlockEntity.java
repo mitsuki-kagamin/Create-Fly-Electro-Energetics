@@ -193,28 +193,29 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         BlazeBurnerBlock.HeatLevel level = getBlockState().getValue(ResistiveHeaterBlock.HEAT_LEVEL);
-        CreateLang.translate("gui.gauge.info_header").forGoggles(tooltip);
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.mode").style(ChatFormatting.GRAY).forGoggles(tooltip);
         ChatFormatting color = switch (level) {
             case NONE -> ChatFormatting.DARK_GRAY;
             case SMOULDERING, FADING -> ChatFormatting.RED;
             case KINDLED -> ChatFormatting.GOLD;
             case SEETHING -> ChatFormatting.AQUA;
         };
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.mode." + modeKey(level)).style(color).forGoggles(tooltip, 1);
-        // 2. Нагрев: шкала, градусы и уставка
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.heat").style(ChatFormatting.GRAY).forGoggles(tooltip);
-        Lang.builder(CreateElectroEnergetics.ID).text(TooltipHelper.makeProgressBar(10, Math.round(Mth.clamp(heat, 0, 1) * 10)))
-                .space().add(CreateLang.number(Math.round(heat * 100))).text("°").style(color)
-                .add(Component.literal(" / " + setpoint() + "°").withStyle(ChatFormatting.DARK_GRAY)).forGoggles(tooltip, 1);
-        // 3. Пороги для рецептов
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.thresholds", SETPOINT_HEATED, SETPOINT_SUPERHEATED).style(ChatFormatting.DARK_GRAY).forGoggles(tooltip);
-        // 4. Электрика
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.electric").style(ChatFormatting.GRAY).forGoggles(tooltip);
+        // заголовок
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.title").style(ChatFormatting.WHITE).forGoggles(tooltip);
+        // состояние
+        Lang.builder(CreateElectroEnergetics.ID).text("\u25CF ").style(color)
+                .add(Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.mode." + modeKey(level)).style(color)).forGoggles(tooltip, 1);
+        // нагрев: шкала, градусы и уставка в одной строке
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.heat").style(ChatFormatting.GRAY).space()
+                .add(Lang.builder(CreateElectroEnergetics.ID).text(TooltipHelper.makeProgressBar(10, Math.round(Mth.clamp(heat, 0, 1) * 10))).style(color))
+                .space().add(CreateLang.number(Math.round(heat * 100))).text("\u00B0").style(color)
+                .add(Component.literal(" / " + setpoint() + "\u00B0").withStyle(ChatFormatting.DARK_GRAY)).forGoggles(tooltip, 1);
+        // пороги для рецептов
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.thresholds", SETPOINT_HEATED, SETPOINT_SUPERHEATED).style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
+        // электрика одной строкой
         float amps = syncedVoltage > 0.5f ? syncedPower / syncedVoltage : 0f;
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.voltage", String.format(java.util.Locale.ROOT, "%.1f", syncedVoltage)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.current", String.format(java.util.Locale.ROOT, "%.2f", amps)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.power", String.format(java.util.Locale.ROOT, "%.0f", syncedPower)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.electric_line",
+                String.format(java.util.Locale.ROOT, "%.1f", syncedVoltage), String.format(java.util.Locale.ROOT, "%.2f", amps),
+                String.format(java.util.Locale.ROOT, "%.0f", syncedPower)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
         return true;
     }
 }
