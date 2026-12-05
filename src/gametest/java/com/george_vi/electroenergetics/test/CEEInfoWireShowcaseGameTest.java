@@ -43,25 +43,23 @@ public class CEEInfoWireShowcaseGameTest implements FabricClientGameTest {
             // мост и предметы
             srv.runCommand(String.format("setblock %d %d %d electroenergetics:info_bridge", b.getX() + 4, b.getY(), b.getZ()));
             String[] items = {"info_wire_spool", "gold_fast_wire_spool", "gold_power_wire_spool", "info_wire", "gold_fast_wire", "gold_power_wire"};
-            for (int i = 0; i < items.length; i++) {
-                srv.runCommand(String.format(java.util.Locale.ROOT,
-                        "summon item_display %.2f %.2f %.2f {item:{id:\"electroenergetics:%s\",count:1},item_display:\"fixed\",transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.1f,1.1f,1.1f],right_rotation:[0f,0f,0f,1f]}}",
-                        b.getX() + 1.0 + i * 1.2, b.getY() + 1.6, b.getZ() - 4.0, items[i]));
-            }
+            for (String it : items) srv.runCommand("give @p electroenergetics:" + it);
             c.waitTicks(10);
             srv.runOnServer(s -> {
                 var sd = InfrastructureSavedData.load(s.overworld());
                 for (int k = 0; k < 4; k++) {
+                    sd.registerOrUpdateNodes(left[k], java.util.List.of(0));
+                    sd.registerOrUpdateNodes(right[k], java.util.List.of(0));
                     InWorldNode a = new InWorldNode(0, left[k]), z = new InWorldNode(0, right[k]);
                     System.out.println("CEE-INFOSHOT nodes " + k + " " + sd.getNodes().contains(a) + " " + sd.getNodes().contains(z));
                     sd.connect(a, z, types[k]);
                 }
             });
             c.waitTicks(40);
-            srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", b.getX() + 4.0, b.getY() + 5.0, b.getZ() - 8.0, b.getX() + 4.0, b.getY() + 4.5, b.getZ() + 0.0));
+            srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", b.getX() + 4.0, b.getY() + 4.0, b.getZ() - 11.0, b.getX() + 4.0, b.getY() + 4.2, b.getZ() + 0.0));
             c.waitTicks(20);
             c.takeScreenshot("cee_info_wires");
-            srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", b.getX() + 4.0, b.getY() + 2.2, b.getZ() - 5.5, b.getX() + 4.0, b.getY() + 1.1, b.getZ() - 2.0));
+            srv.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", b.getX() + 4.0, b.getY() + 1.4, b.getZ() - 4.5, b.getX() + 4.0, b.getY() + 0.7, b.getZ() - 0.0));
             c.waitTicks(20);
             c.takeScreenshot("cee_info_items");
         }
