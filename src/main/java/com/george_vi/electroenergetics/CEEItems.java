@@ -35,6 +35,18 @@ public class CEEItems {
 
     public static final ItemEntry<WireSpoolItem> ELECTRUM_WIRE_SPOOL = simpleWireSpoolItem("electrum_wire_spool", CEEWireTypes.ELECTRUM);
 
+    public static final ItemEntry<WireSpoolItem> INFO_WIRE_SPOOL = signalWireSpoolItem("info_wire_spool", CEEWireTypes.INFO);
+
+    public static final ItemEntry<WireSpoolItem> GOLD_FAST_WIRE_SPOOL = signalWireSpoolItem("gold_fast_wire_spool", CEEWireTypes.GOLD_FAST);
+
+    public static final ItemEntry<WireSpoolItem> GOLD_POWER_WIRE_SPOOL = signalWireSpoolItem("gold_power_wire_spool", CEEWireTypes.GOLD_POWER);
+
+    public static final ItemEntry<Item> INFO_WIRE = REGISTRATE.item("info_wire", Item::new).register();
+
+    public static final ItemEntry<Item> GOLD_FAST_WIRE = REGISTRATE.item("gold_fast_wire", Item::new).register();
+
+    public static final ItemEntry<Item> GOLD_POWER_WIRE = REGISTRATE.item("gold_power_wire", Item::new).register();
+
     public static final ItemEntry<WireSpoolItem> IRON_WIRE_SPOOL = simpleWireSpoolItem("iron_wire_spool", CEEWireTypes.IRON);
 
     public static final ItemEntry<WireSpoolItem> IRON_BUS_SPOOL = simpleWireSpoolItem("iron_bus_spool", CEEWireTypes.IRON_BUS);
@@ -109,6 +121,10 @@ public class CEEItems {
     public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_MINIATURE_CIRCUIT_BREAKER = REGISTRATE.item("incomplete_miniature_circuit_breaker", SequencedAssemblyItem::new)
             .register();
 
+
+    private static @NotNull ItemEntry<WireSpoolItem> signalWireSpoolItem(String name, DeferredHolder<WireType, WireType> wireType) {
+        return REGISTRATE.item(name, properties -> new WireSpoolItem(properties, wireType)).register();
+    }
 
     private static @NotNull ItemEntry<WireSpoolItem> simpleWireSpoolItem(String name, DeferredHolder<WireType, WireType> wireType) {
         return REGISTRATE.item(name, properties -> new WireSpoolItem(properties, wireType))

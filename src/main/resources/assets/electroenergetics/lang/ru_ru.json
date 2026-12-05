@@ -583,5 +583,12 @@
   "electroenergetics.gui.heater.title": "Целевая температура",
   "electroenergetics.gui.heater.thresholds": "%s° heated · %s° superheated",
   "electroenergetics.gui.heater.done": "Готово",
-  "electroenergetics.gui.heater.slider": "Ползунок целевой температуры"
+  "electroenergetics.gui.heater.slider": "Ползунок целевой температуры",
+  "block.electroenergetics.info_bridge": "Информационный мост",
+  "item.electroenergetics.info_wire": "Информационный провод",
+  "item.electroenergetics.info_wire_spool": "Катушка информационного провода",
+  "item.electroenergetics.gold_fast_wire": "Золотой высокоскоростной провод",
+  "item.electroenergetics.gold_fast_wire_spool": "Катушка золотого высокоскоростного провода",
+  "item.electroenergetics.gold_power_wire": "Золотой высокомощный провод",
+  "item.electroenergetics.gold_power_wire_spool": "Катушка золотого высокомощного провода"
 }

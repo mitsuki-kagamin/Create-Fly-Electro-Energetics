@@ -38,6 +38,10 @@ public class CEECreativeTab {
                         if (shouldAddElectrum())
                             output.accept(CEEItems.ELECTRUM_WIRE_SPOOL.asStack());
                         output.accept(CEEItems.IRON_WIRE_SPOOL.asStack());
+                        output.accept(CEEItems.INFO_WIRE_SPOOL.asStack());
+                        output.accept(CEEItems.GOLD_FAST_WIRE_SPOOL.asStack());
+                        output.accept(CEEItems.GOLD_POWER_WIRE_SPOOL.asStack());
+                        output.accept(CEEBlocks.INFO_BRIDGE.asStack());
                         output.accept(CEEItems.IRON_BUS_SPOOL.asStack());
                         output.accept(CEEItems.IRON_RAIL_SPOOL.asStack());
                         output.accept(CEEItems.CREATIVE_WIRE_SPOOL.asStack());

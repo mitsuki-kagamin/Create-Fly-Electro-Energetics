@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "electroenergetics:block/info_bridge_top",
+    "bottom": "electroenergetics:block/info_bridge_top",
+    "side": "electroenergetics:block/info_bridge_side",
+    "particle": "electroenergetics:block/info_bridge_side"
+  }
+}

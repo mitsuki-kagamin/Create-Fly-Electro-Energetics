@@ -50,6 +50,8 @@ public class WireType {
     final float thickness;
     final boolean isDecorative;
     final boolean isInvulnerable;
+    /** Информационный (сигнальный) провод: не участвует в электрической симуляции. */
+    boolean signal = false;
     final WireRenderType renderType;
     final PartialModel endPointModel;
 
@@ -140,6 +142,10 @@ public class WireType {
         return isInvulnerable;
     }
 
+    public boolean isSignal() {
+        return signal;
+    }
+
     @SuppressWarnings("unused")
     public boolean isDecorative() {
         return isDecorative;
@@ -181,6 +187,7 @@ public class WireType {
         DyeColor dyeColor;
         boolean decorative = false;
         boolean invulnerable = false;
+        boolean signal = false;
         TagKey<Item> droppedTag = null;
 
         WireRenderType renderType = WireRenderType.SOLID;
@@ -190,9 +197,11 @@ public class WireType {
                 return new Dyeable(resistance, model, droppedItem, spoolItem, insulationResistance,
                         maxInsulationVoltage, overheatedReplacement, droppedTag, maxTemperature, sag, maxLength,
                         thickness, dyeTypeFunction, dyeColor, renderType, endPointModel);
-            return new WireType(resistance, model, droppedItem, spoolItem, insulationResistance, maxInsulationVoltage,
+            WireType type = new WireType(resistance, model, droppedItem, spoolItem, insulationResistance, maxInsulationVoltage,
                     overheatedReplacement, droppedTag, maxTemperature, sag, maxLength, thickness, decorative,
                     invulnerable, renderType, endPointModel);
+            type.signal = signal;
+            return type;
         }
 
         public Builder(PartialModel model) {
@@ -283,6 +292,12 @@ public class WireType {
 
         public Builder invulnerable() {
             invulnerable = true;
+            return this;
+        }
+
+        /** Помечает провод как информационный: его соединения не попадают в электрическую цепь. */
+        public Builder signal() {
+            signal = true;
             return this;
         }
 
