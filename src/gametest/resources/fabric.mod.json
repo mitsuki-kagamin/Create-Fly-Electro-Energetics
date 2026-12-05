@@ -8,7 +8,8 @@
     "fabric-client-gametest": [
       "com.george_vi.electroenergetics.test.CEEClientGameTest",
       "com.george_vi.electroenergetics.test.CEEHeaterShowcaseGameTest",
-      "com.george_vi.electroenergetics.test.CEEVisualCompareGameTest"
+      "com.george_vi.electroenergetics.test.CEEVisualCompareGameTest",
+      "com.george_vi.electroenergetics.test.CEEHeaterScreenGameTest"
     ]
   },
   "depends": { "electroenergetics": "*" }

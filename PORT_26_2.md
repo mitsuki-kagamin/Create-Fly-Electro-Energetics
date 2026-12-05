@@ -7,6 +7,7 @@
 - **FE (Forge Energy) убран.** Вместо него мост к **Team Reborn Energy 5.0.0** (`team.reborn.energy.api.EnergyStorage`,
   Fabric Transfer API). Это та же шина, которую на сервере использует Create Addition (jar-in-jar). Конвертер работает по курсу
   `wattFeTConversionRate` (1 FE/t = 34 Вт), единицы в TR Energy: `long`, операции через `Transaction`.
+- **Планы после релиза (в т. ч. Hz, статика, реализм): см. `ROADMAP.md`.**
 - **Интеграции откладываются на после релиза (TODO):** Sable, Simulated, Aeronautics, Supplementaries, Strut Your Stuff, JEI.
 - **CC: Tweaked** вернём в самом конце порта (есть под Fabric 26.2).
 
