@@ -572,5 +572,10 @@
   "itemGroup.electroenergetics": "Create: Electro Energetics",
   "electroenergetics.resistive_heater.setting.off": "Выкл (%s°)",
   "electroenergetics.resistive_heater.setting.cold": "%s° · только разогрев, для рецептов холодно",
-  "electroenergetics.resistive_heater.target": "Уставка: %s°"
+  "electroenergetics.resistive_heater.target": "Уставка: %s°",
+  "electroenergetics.resistive_heater.thresholds": "Рецепты: heated от %s°, superheated от %s°",
+  "electroenergetics.resistive_heater.electric": "Питание:",
+  "electroenergetics.resistive_heater.voltage": "Напряжение: %s В",
+  "electroenergetics.resistive_heater.current": "Ток: %s А",
+  "electroenergetics.resistive_heater.power": "Мощность: %s Вт"
 }

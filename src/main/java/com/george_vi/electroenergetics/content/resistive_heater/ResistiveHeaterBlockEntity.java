@@ -33,6 +33,10 @@ import java.util.List;
 public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     public float heat;
     public float voltage;
+    /** Для очков: напряжение и мощность, синхронизируются клиенту с троттлингом. */
+    public float syncedVoltage;
+    public float syncedPower;
+    private float lastSentPower = -1;
     /** Есть ли напряжение на клеммах (синхронизируется клиенту для индикатора). */
     public boolean powered;
     public LerpedFloat smoothPowered = LerpedFloat.linear();
@@ -106,6 +110,8 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         super.write(tag, clientPacket);
         tag.putFloat("Heat", heat);
         tag.putBoolean("Powered", powered);
+        tag.putFloat("SyncVoltage", syncedVoltage);
+        tag.putFloat("SyncPower", syncedPower);
         if (!clientPacket)
             tag.putFloat("Voltage", voltage);
     }
@@ -115,6 +121,8 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         super.read(tag, clientPacket);
         heat = tag.getFloatOr("Heat", 0f);
         powered = tag.getBooleanOr("Powered", false);
+        syncedVoltage = tag.getFloatOr("SyncVoltage", 0f);
+        syncedPower = tag.getFloatOr("SyncPower", 0f);
         if (!clientPacket)
             voltage = tag.getFloatOr("Voltage", 0f);
         else
@@ -134,6 +142,12 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         float power = (float) (voltage * voltage / CEEConfigs.server().resistanceValues.resistiveHeaterResistance.get());
 
 
+        syncedVoltage = voltage;
+        syncedPower = power;
+        if (lastSentPower < 0 || Math.abs(power - lastSentPower) > Math.max(2f, lastSentPower * 0.05f)) {
+            lastSentPower = power;
+            sendData();
+        }
         // термостат: греем только пока нагрев ниже уставки (небольшой запас, чтобы порог рецепта не дребезжал)
         if (heat < setpoint() / 100f + 0.03f)
             heat += Mth.clamp(power / 16000, 0, 1) * 0.05f;
@@ -184,11 +198,19 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
             case SEETHING -> ChatFormatting.AQUA;
         };
         Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.mode." + modeKey(level)).style(color).forGoggles(tooltip, 1);
+        // 2. Нагрев: шкала, градусы и уставка
         Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.heat").style(ChatFormatting.GRAY).forGoggles(tooltip);
-        Lang.builder(CreateElectroEnergetics.ID).text(TooltipHelper.makeProgressBar(5, Math.round(Mth.clamp(heat, 0, 1) * 5)))
-                .space().add(CreateLang.number(Math.round(heat * 100))).text("%").style(color).forGoggles(tooltip);
-        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.target", setpoint()).style(ChatFormatting.GRAY).forGoggles(tooltip);
-        Lang.builder(CreateElectroEnergetics.ID).translate(isSuperheatedMode() ? "resistive_heater.hint.superheated" : "resistive_heater.hint.heated").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip);
+        Lang.builder(CreateElectroEnergetics.ID).text(TooltipHelper.makeProgressBar(10, Math.round(Mth.clamp(heat, 0, 1) * 10)))
+                .space().add(CreateLang.number(Math.round(heat * 100))).text("°").style(color)
+                .add(Component.literal(" / " + setpoint() + "°").withStyle(ChatFormatting.DARK_GRAY)).forGoggles(tooltip, 1);
+        // 3. Пороги для рецептов
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.thresholds", SETPOINT_HEATED, SETPOINT_SUPERHEATED).style(ChatFormatting.DARK_GRAY).forGoggles(tooltip);
+        // 4. Электрика
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.electric").style(ChatFormatting.GRAY).forGoggles(tooltip);
+        float amps = syncedVoltage > 0.5f ? syncedPower / syncedVoltage : 0f;
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.voltage", String.format(java.util.Locale.ROOT, "%.1f", syncedVoltage)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.current", String.format(java.util.Locale.ROOT, "%.2f", amps)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.power", String.format(java.util.Locale.ROOT, "%.0f", syncedPower)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
         return true;
     }
 }
