@@ -579,5 +579,9 @@
   "electroenergetics.resistive_heater.current": "Ток: %s А",
   "electroenergetics.resistive_heater.power": "Мощность: %s Вт",
   "electroenergetics.resistive_heater.title": "Электронагреватель",
-  "electroenergetics.resistive_heater.electric_line": "⚡ %s В · %s А · %s Вт"
+  "electroenergetics.resistive_heater.electric_line": "⚡ %s В · %s А · %s Вт",
+  "electroenergetics.gui.heater.title": "Целевая температура",
+  "electroenergetics.gui.heater.thresholds": "%s° heated · %s° superheated",
+  "electroenergetics.gui.heater.done": "Готово",
+  "electroenergetics.gui.heater.slider": "Ползунок целевой температуры"
 }
