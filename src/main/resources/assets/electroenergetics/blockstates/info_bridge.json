@@ -1,6 +1,15 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
+      "model": "electroenergetics:block/info_bridge"
+    },
+    "facing=south": {
+      "model": "electroenergetics:block/info_bridge"
+    },
+    "facing=east": {
+      "model": "electroenergetics:block/info_bridge"
+    },
+    "facing=west": {
       "model": "electroenergetics:block/info_bridge"
     }
   }

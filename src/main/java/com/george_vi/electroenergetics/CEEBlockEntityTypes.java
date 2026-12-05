@@ -63,6 +63,10 @@ import com.george_vi.electroenergetics.foundation.registry.BlockEntityEntry;
 import static com.george_vi.electroenergetics.CreateElectroEnergetics.REGISTRATE;
 
 public class CEEBlockEntityTypes {
+    public static final BlockEntityEntry<com.george_vi.electroenergetics.content.info.InfoBridgeBlockEntity> INFO_BRIDGE = REGISTRATE.blockEntity("info_bridge", com.george_vi.electroenergetics.content.info.InfoBridgeBlockEntity::new)
+            .validBlock(CEEBlocks.INFO_BRIDGE)
+            .register();
+
     public static final BlockEntityEntry<EnergyMeterBlockEntity> ENERGY_METER = REGISTRATE.blockEntity("energy_meter", EnergyMeterBlockEntity::new)
             .validBlocks(CEEBlocks.ENERGY_METER::get, CEEBlocks.TRI_POLAR_ENERGY_METER::get)
             .register();

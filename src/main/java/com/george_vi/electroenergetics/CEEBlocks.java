@@ -417,7 +417,7 @@ public class CEEBlocks {
             .register();
 
     /** Мост информационной сети к ComputerCraft (аналог Converter для данных). */
-    public static final BlockEntry<Block> INFO_BRIDGE = REGISTRATE.block("info_bridge", Block::new)
+    public static final BlockEntry<com.george_vi.electroenergetics.content.info.InfoBridgeBlock> INFO_BRIDGE = REGISTRATE.block("info_bridge", com.george_vi.electroenergetics.content.info.InfoBridgeBlock::new)
             .initialProperties(CEERegistrate::stone)
             .properties(p -> p.mapColor(MapColor.COLOR_GRAY))
             .transform(CEERegistrate.pickaxeOnly())

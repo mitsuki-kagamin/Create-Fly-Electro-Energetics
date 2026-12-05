@@ -45,6 +45,27 @@ public class CEEInfoWireShowcaseGameTest implements FabricClientGameTest {
             String[] items = {"info_wire_spool", "gold_fast_wire_spool", "gold_power_wire_spool", "info_wire", "gold_fast_wire", "gold_power_wire"};
             for (String it : items) srv.runCommand("give @p electroenergetics:" + it);
             c.waitTicks(10);
+            // --- Проверка периферии моста (аналог Digital Adapter) ---
+            BlockPos bp = b.offset(14, 0, 0);
+            srv.runCommand(String.format("setblock %d %d %d electroenergetics:info_bridge[facing=north]", bp.getX(), bp.getY(), bp.getZ()));
+            srv.runCommand(String.format("setblock %d %d %d create:rotation_speed_controller", bp.getX(), bp.getY() + 1, bp.getZ()));
+            c.waitTicks(10);
+            srv.runOnServer(s -> {
+                var be = s.overworld().getBlockEntity(bp);
+                var per = new com.george_vi.electroenergetics.compat.computercraft.peripherals.InfoBridgePeripheral((com.george_vi.electroenergetics.content.info.InfoBridgeBlockEntity) be);
+                try {
+                    per.setTargetSpeed("up", 64);
+                    System.out.println("CEE-BRIDGE target=" + per.getTargetSpeed("up") + " inspect=" + per.inspect("up"));
+                    per.print("hello"); per.print("world");
+                    System.out.println("CEE-BRIDGE lines=" + per.getLines().subList(0, 3) + " line=" + per.getLine());
+                } catch (Exception e) { System.out.println("CEE-BRIDGE FAIL " + e); }
+                for (String bad : new String[]{"nord", "left"}) {
+                    try { per.getKineticSpeed(bad); System.out.println("CEE-BRIDGE no-error for " + bad); }
+                    catch (Exception e) { System.out.println("CEE-BRIDGE err[" + bad + "]=" + e.getMessage()); }
+                }
+                try { per.setTargetSpeed("up", 999); System.out.println("CEE-BRIDGE no range error"); }
+                catch (Exception e) { System.out.println("CEE-BRIDGE err[range]=" + e.getMessage()); }
+            });
             srv.runOnServer(s -> {
                 var sd = InfrastructureSavedData.load(s.overworld());
                 for (int k = 0; k < 4; k++) {

@@ -30,6 +30,7 @@ public class CEEComputerPeripherals {
 
     public static void register() {
         registerPeripheral(CEEBlockEntityTypes.ENERGY_METER.get(), EnergyMeterPeripheral::new);
+        registerPeripheral(CEEBlockEntityTypes.INFO_BRIDGE.get(), com.george_vi.electroenergetics.compat.computercraft.peripherals.InfoBridgePeripheral::new);
         registerPeripheral(CEEBlockEntityTypes.ACCUMULATOR.get(), AccumulatorPeripheral::new);
         registerPeripheral(CEEBlockEntityTypes.VOLTMETER.get(), ElectricGaugePeripheral::new);
         registerPeripheral(CEEBlockEntityTypes.AMMETER.get(), ElectricGaugePeripheral::new);
