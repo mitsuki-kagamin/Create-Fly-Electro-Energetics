@@ -416,6 +416,15 @@ public class CEEBlocks {
             .build()
             .register();
 
+    /** Мост информационной сети к ComputerCraft (аналог Converter для данных). */
+    public static final BlockEntry<com.george_vi.electroenergetics.content.info.InfoBridgeBlock> INFO_BRIDGE = REGISTRATE.block("info_bridge", com.george_vi.electroenergetics.content.info.InfoBridgeBlock::new)
+            .initialProperties(CEERegistrate::stone)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY))
+            .transform(CEERegistrate.pickaxeOnly())
+            .item()
+            .build()
+            .register();
+
     public static final BlockEntry<CatenaryHolderBlock> CATENARY_HOLDER = REGISTRATE.block("catenary_holder", CatenaryHolderBlock::new)
             .initialProperties(CEERegistrate::stone)
             .properties(p -> p.mapColor(MapColor.COLOR_GRAY))

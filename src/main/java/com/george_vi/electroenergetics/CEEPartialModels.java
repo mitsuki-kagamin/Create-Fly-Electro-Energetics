@@ -12,6 +12,9 @@ public class CEEPartialModels {
     public static final PartialModel LINEMANS_STICK_TELESCOPE = PartialModel.of(CreateElectroEnergetics.rl("block/linemans_stick_telescope"));
     public static final PartialModel CLAMP_METER = PartialModel.of(CreateElectroEnergetics.rl("block/clamp_meter"));
     public static final PartialModel DUPLEX_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/duplex_wire_segment"));
+    public static final PartialModel INFO_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/info_wire_segment"));
+    public static final PartialModel GOLD_FAST_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/gold_fast_wire_segment"));
+    public static final PartialModel GOLD_POWER_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/gold_power_wire_segment"));
     public static final PartialModel COPPER_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/copper_wire_segment"));
     public static final PartialModel ELECTRUM_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/electrum_wire_segment"));
     public static final PartialModel CREATIVE_WIRE_SEGMENT = PartialModel.of(CreateElectroEnergetics.rl("block/creative_wire_segment"));

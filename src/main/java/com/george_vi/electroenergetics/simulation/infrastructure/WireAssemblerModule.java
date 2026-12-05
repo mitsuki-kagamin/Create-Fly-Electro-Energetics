@@ -33,6 +33,8 @@ public class WireAssemblerModule {
         for (Map.Entry<InWorldNodeConnection, ConnectionEntry> e : wireSimulationState.getAllConnections()) {
             InWorldNodeConnection connection = e.getKey();
             ConnectionEntry connectionData = e.getValue();
+            if (connectionData.wireData.wireType().isSignal())
+                continue;
             double resistance = connectionData.resistance * connectionData.wireData.length;
             if (resistance > 1e+10d)
                 continue;

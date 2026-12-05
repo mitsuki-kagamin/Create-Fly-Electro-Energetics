@@ -9,7 +9,8 @@
       "com.george_vi.electroenergetics.test.CEEClientGameTest",
       "com.george_vi.electroenergetics.test.CEEHeaterShowcaseGameTest",
       "com.george_vi.electroenergetics.test.CEEVisualCompareGameTest",
-      "com.george_vi.electroenergetics.test.CEEHeaterScreenGameTest"
+      "com.george_vi.electroenergetics.test.CEEHeaterScreenGameTest",
+      "com.george_vi.electroenergetics.test.CEEInfoWireShowcaseGameTest"
     ]
   },
   "depends": { "electroenergetics": "*" }

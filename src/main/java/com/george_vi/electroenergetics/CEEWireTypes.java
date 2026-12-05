@@ -34,6 +34,47 @@ public class CEEWireTypes {
             .dyeable(COLORED_WIRES)
             .build());
 
+    // Информационные (контактные) провода: ток не несут, электрически изолированы, сеть данных строится по ним
+    public static final DeferredHolder<WireType, WireType> INFO = WIRE_TYPES.register("info", () -> new WireType.Builder(CEEPartialModels.INFO_WIRE_SEGMENT)
+            .resistance(() -> 1e+11d)
+            .droppedItem(() -> CEEItems.INFO_WIRE.get())
+            .spoolItem(() -> CEEItems.INFO_WIRE_SPOOL.get())
+            .maxInsulationVoltage(() -> 1e+11d)
+            .insulationResistance(330_000)
+            .maxTemperature(() -> Double.MAX_VALUE)
+            .maxLength(CEEConfigs.server().maxWireLength::get)
+            .invulnerable()
+            .signal()
+            .build());
+
+    /** Золотой высокоскоростной: больше данных за тик и меньше задержка (параметры задаёт сеть данных). */
+    public static final DeferredHolder<WireType, WireType> GOLD_FAST = WIRE_TYPES.register("gold_fast", () -> new WireType.Builder(CEEPartialModels.GOLD_FAST_WIRE_SEGMENT)
+            .resistance(() -> 1e+11d)
+            .droppedItem(() -> CEEItems.GOLD_FAST_WIRE.get())
+            .spoolItem(() -> CEEItems.GOLD_FAST_WIRE_SPOOL.get())
+            .maxInsulationVoltage(() -> 1e+11d)
+            .insulationResistance(330_000)
+            .maxTemperature(() -> Double.MAX_VALUE)
+            .maxLength(CEEConfigs.server().maxWireLength::get)
+            .invulnerable()
+            .signal()
+            .build());
+
+    /** Золотой высокомощный: толще, длиннее и держит больше устройств в сети. */
+    public static final DeferredHolder<WireType, WireType> GOLD_POWER = WIRE_TYPES.register("gold_power", () -> new WireType.Builder(CEEPartialModels.GOLD_POWER_WIRE_SEGMENT)
+            .resistance(() -> 1e+11d)
+            .droppedItem(() -> CEEItems.GOLD_POWER_WIRE.get())
+            .spoolItem(() -> CEEItems.GOLD_POWER_WIRE_SPOOL.get())
+            .maxInsulationVoltage(() -> 1e+11d)
+            .insulationResistance(660_000)
+            .maxTemperature(() -> Double.MAX_VALUE)
+            .maxLength(CEEConfigs.server().maxHeavilyInsulatedWireLength::get)
+            .thickness(3/16f)
+            .sag(0.7f)
+            .invulnerable()
+            .signal()
+            .build());
+
     public static final DeferredHolder<WireType, WireType> DUPLEX = WIRE_TYPES.register("duplex", () -> new WireType.Builder(CEEPartialModels.DUPLEX_WIRE_SEGMENT)
             .resistance(() -> 1e+11d)
             .maxLength(CEEConfigs.server().maxBundledWireLength::get)
