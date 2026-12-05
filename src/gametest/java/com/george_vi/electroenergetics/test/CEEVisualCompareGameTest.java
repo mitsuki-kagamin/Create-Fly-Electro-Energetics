@@ -55,7 +55,7 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             srv.runOnServer(s -> {
                 var level = s.overworld();
                 float[] heat = {0f, 0.3f, 0.7f, 1f};
-                int[] mode = {0, 0, 0, 1};
+                int[] mode = {60, 60, 60, 90};
                 for (int i = 0; i < 4; i++) {
                     var be = (ResistiveHeaterBlockEntity) level.getBlockEntity(new BlockPos(100 + 3 * i, -60, 100));
                     be.mode.setValue(mode[i]);
@@ -111,6 +111,15 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             shot("c7_night_wide");
             look(106.5, -59.2, 102.8, new Vec3(106.5, -59.6, 100.5));
             shot("c8_night_heated");
+            srv.runCommand("time set 6000");
+            srv.runCommand("gamemode creative @a");
+            c.waitTicks(10);
+            for (String tool : new String[]{"clamp_meter", "linemans_stick"}) {
+                srv.runCommand("item replace entity @p weapon.mainhand with electroenergetics:" + tool);
+                look(112.5, -59.0, 95.5, new Vec3(112.5, -59.5, 98.0));
+                c.waitTicks(20);
+                shot("c9_tool_" + tool);
+            }
         }
     }
 }
