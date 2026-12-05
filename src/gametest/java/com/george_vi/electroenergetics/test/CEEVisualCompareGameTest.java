@@ -55,7 +55,7 @@ public class CEEVisualCompareGameTest implements FabricClientGameTest {
             srv.runOnServer(s -> {
                 var level = s.overworld();
                 float[] heat = {0f, 0.3f, 0.7f, 1f};
-                int[] mode = {0, 0, 0, 1};
+                int[] mode = {60, 60, 60, 90};
                 for (int i = 0; i < 4; i++) {
                     var be = (ResistiveHeaterBlockEntity) level.getBlockEntity(new BlockPos(100 + 3 * i, -60, 100));
                     be.mode.setValue(mode[i]);

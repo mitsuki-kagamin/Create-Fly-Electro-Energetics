@@ -233,7 +233,7 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 record Case(int mode, float heat, String expect) {}
                 for (var c : new Case[]{new Case(0, 0.95f, "KINDLED"), new Case(1, 0.95f, "SEETHING"), new Case(1, 0.7f, "KINDLED"),
                         new Case(0, 0.7f, "KINDLED"), new Case(1, 0.5f, "FADING"), new Case(0, 0.05f, "NONE")}) {
-                    be.mode.setValue(c.mode());
+                    be.mode.setValue(c.mode() == 0 ? 60 : 90);
                     be.heat = c.heat();
                     be.tick();
                     var st = level.getBlockState(heaterPos);
@@ -254,7 +254,7 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var batt = (com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice) sd.deviceSD.getDevice(a);
                 batt.voltage = 600;
                 var be = (com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity) level.getBlockEntity(b);
-                be.heat = 0; be.mode.setValue(0);
+                be.heat = 0; be.mode.setValue(60);
                 for (int i = 0; i < 2; i++)
                     sd.connect(new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(i, a), new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(i, b), com.george_vi.electroenergetics.CEEWireTypes.COPPER.get());
             });
@@ -266,7 +266,7 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var lvl = level.getBlockState(b).getValue(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlock.HEAT_LEVEL);
                 System.out.println("CEE-TEST heater @600V heated mode: heat=" + be.heat + " level=" + lvl);
                 check(lvl.name().equals("KINDLED"), "600 В в режиме Heated должны давать KINDLED, а даёт " + lvl + " (нагрев " + be.heat + ")");
-                be.mode.setValue(1);
+                be.mode.setValue(90);
             });
             context.waitTicks(100);
             world.getServer().runOnServer(server -> {
@@ -276,6 +276,19 @@ public class CEEClientGameTest implements FabricClientGameTest {
                 var lvl = level.getBlockState(b).getValue(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlock.HEAT_LEVEL);
                 System.out.println("CEE-TEST heater @600V superheated mode: heat=" + be.heat + " level=" + lvl);
                 check(lvl.name().equals("SEETHING"), "600 В в режиме Superheated должны давать SEETHING, а даёт " + lvl + " (нагрев " + be.heat + ")");
+            });
+            // термостат: уставка 30° — нагрев держится около 0.30 и не доходит до порога рецептов (60%)
+            world.getServer().runOnServer(server -> {
+                var b = server.getPlayerList().getPlayers().get(0).blockPosition().offset(3, 0, 60);
+                ((com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity) server.overworld().getBlockEntity(b)).mode.setValue(30);
+            });
+            context.waitTicks(300);
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                var b = server.getPlayerList().getPlayers().get(0).blockPosition().offset(3, 0, 60);
+                var be = (com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity) level.getBlockEntity(b);
+                System.out.println("CEE-TEST heater thermostat 30: heat=" + be.heat);
+                check(be.heat < 0.40f && be.heat > 0.15f, "уставка 30° должна держать нагрев около 0.30, а нагрев " + be.heat);
             });
             world.getServer().runCommand("execute as @p at @s run tp @s ~3 ~ ~57 facing ~3 ~0.4 ~60");
             context.waitTicks(40);

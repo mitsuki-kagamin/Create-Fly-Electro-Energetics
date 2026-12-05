@@ -43,24 +43,31 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         super(type, pos, state);
     }
 
-    /** Режим, выбираемый игроком на блоке: 0 = Heated, 1 = Superheated. */
+    /** Уставка температуры, выбираемая игроком на блоке: 0..100. Нагрев идёт до уставки и там держится. */
     public IntServerScrollValueBehaviour mode;
 
-    public static final int MODE_HEATED = 0;
-    public static final int MODE_SUPERHEATED = 1;
+    public static final int SETPOINT_DEFAULT = 60;
+    public static final int SETPOINT_HEATED = 60;
+    public static final int SETPOINT_SUPERHEATED = 90;
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
-        mode = new IntServerScrollValueBehaviour(this, 0, 1, MODE_HEATED);
+        mode = new IntServerScrollValueBehaviour(this, 0, 100, SETPOINT_DEFAULT);
         behaviours.add(mode);
     }
 
     public boolean isSuperheatedMode() {
-        return mode != null && mode.getValue() == MODE_SUPERHEATED;
+        return mode != null && mode.getValue() >= SETPOINT_SUPERHEATED;
     }
 
+    /** Подпись значения шкалы: градусы и что это даёт рецептам. */
     public static String modeName(int value) {
-        return net.minecraft.network.chat.Component.translatable("electroenergetics.resistive_heater.setting." + (value == MODE_SUPERHEATED ? "superheated" : "heated")).getString();
+        String key = value <= 0 ? "off" : value < SETPOINT_HEATED ? "cold" : value < SETPOINT_SUPERHEATED ? "heated" : "superheated";
+        return net.minecraft.network.chat.Component.translatable("electroenergetics.resistive_heater.setting." + key, value).getString();
+    }
+
+    public int setpoint() {
+        return mode == null ? SETPOINT_DEFAULT : mode.getValue();
     }
 
     public static class ValueBox extends ValueBoxTransform.Sided {
@@ -127,7 +134,9 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         float power = (float) (voltage * voltage / CEEConfigs.server().resistanceValues.resistiveHeaterResistance.get());
 
 
-        heat += Mth.clamp(power / 16000, 0, 1) * 0.05f;
+        // термостат: греем только пока нагрев ниже уставки (небольшой запас, чтобы порог рецепта не дребезжал)
+        if (heat < setpoint() / 100f + 0.03f)
+            heat += Mth.clamp(power / 16000, 0, 1) * 0.05f;
         heat *= 0.977f;
         heat = Mth.clamp(heat, 0, 1);
         if ((prevSentHeat < 0.05) != (heat < 0.05) ||
@@ -178,6 +187,7 @@ public class ResistiveHeaterBlockEntity extends SmartBlockEntity implements IHav
         Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.heat").style(ChatFormatting.GRAY).forGoggles(tooltip);
         Lang.builder(CreateElectroEnergetics.ID).text(TooltipHelper.makeProgressBar(5, Math.round(Mth.clamp(heat, 0, 1) * 5)))
                 .space().add(CreateLang.number(Math.round(heat * 100))).text("%").style(color).forGoggles(tooltip);
+        Lang.builder(CreateElectroEnergetics.ID).translate("resistive_heater.target", setpoint()).style(ChatFormatting.GRAY).forGoggles(tooltip);
         Lang.builder(CreateElectroEnergetics.ID).translate(isSuperheatedMode() ? "resistive_heater.hint.superheated" : "resistive_heater.hint.heated").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip);
         return true;
     }

@@ -60,7 +60,7 @@ public class CEEClientBehaviours {
         add(CEEBlockEntityTypes.HV_CAPACITOR.get(), be -> new CapacitanceScrollValueBehaviour(CEELang.translate("capacitor.capacitance").component(), be, new HVCapacitorBlockEntity.ValueBox()));
         add(CEEBlockEntityTypes.VOLTAGE_REGULATOR.get(), be -> new VoltageScrollValueBehaviour(CEELang.translate("voltage_regulator.voltage").component(), be, new VoltageRegulatorBlockEntity.ValueBox()));
         add(CEEBlockEntityTypes.RESISTIVE_HEATER.get(), be -> new IntScrollValueBehaviour(CEELang.translate("resistive_heater.setting").component(), be,
-                new com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity.ValueBox(), () -> 1,
+                new com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity.ValueBox(), () -> 100,
                 CEELang.translate("resistive_heater.setting_symbol").component(),
                 vs -> Component.literal(com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity.modeName(vs.value())),
                 com.george_vi.electroenergetics.content.resistive_heater.ResistiveHeaterBlockEntity::modeName));

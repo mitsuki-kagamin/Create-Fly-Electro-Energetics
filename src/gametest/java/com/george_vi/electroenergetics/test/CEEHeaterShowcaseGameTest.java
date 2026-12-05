@@ -209,7 +209,7 @@ public class CEEHeaterShowcaseGameTest implements FabricClientGameTest {
             c.getInput().holdMouseFor(1, 25); c.waitTicks(8);
             shot("Зажимаем ПКМ: доска выбора Heated / Superheated");
             closeScreenIfOpen();
-            srv.runOnServer(s -> ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER)).mode.setValue(1));
+            srv.runOnServer(s -> ((ResistiveHeaterBlockEntity) s.overworld().getBlockEntity(HEATER)).mode.setValue(90));
             stand(100.5, -60, 102.7, new Vec3(100.5, -59.45, 100.9));
             shot("Выбран режим Superheated");
             loopUntil(190, 1, "Superheated: нужно больше нагрева…", () -> level().equals("SEETHING"));
